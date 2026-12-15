@@ -64,6 +64,8 @@ A **layer** is many neurons looking at the *same* input, each with its own weigh
 
 The whole layer is then one line of maths: `h = activation(x @ W + b)`, where `@` is matrix multiplication.
 
+**Notation:** the number in `W1`, `W2` (and `b1`, `b2`) names the **layer**, not the neuron. `W1` is the whole first layer's weight matrix, every neuron in it, one column each.
+
 A typical FFN is **two layers**: expand to a bigger "hidden" size, apply activation, shrink back:
 
 ```python
