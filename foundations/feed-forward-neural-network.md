@@ -94,6 +94,8 @@ x @ W + b = [3, -1, 7]   ->  ReLU  ->  [3, 0, 7]
 
 Python notes: `np` is the NumPy library (fast arrays); `np.random.randn(4, 8)` makes a 4×8 grid of random numbers; `np.maximum(0, ...)` is ReLU applied element-wise; `@` is matrix multiply.
 
+**Shape rule for matrix multiply:** `(a, b) @ (b, c) -> (a, c)`. The inner sizes must match and they disappear; the outer sizes remain. Rows stay rows (tokens), columns become the new feature size.
+
 **Batching for free:** if `x` is instead a matrix of shape `(3, 4)` (3 inputs stacked as rows), the exact same code gives `h` of shape `(3, 8)` and `y` of shape `(3, 4)`. Each row is processed independently, but in one big matrix multiply, which is what GPUs are good at.
 
 # The FFN inside a Transformer
@@ -122,7 +124,8 @@ token vectors -> self-attention -> (add & norm) -> FFN -> (add & norm) -> next l
 # Questions I asked
 
 - *What is a feed-forward network?* (prompted by the encoder diagram in The Illustrated Transformer)
-- *How many parameters in a 512 → 2048 layer?* Pitfall I hit: thinking each weight "has 512 parameters". No: each **neuron** has 512 weights, and each weight is one parameter. Answer: `512 × 2048 + 2048 = 1,050,624`.
+- *How many parameters in a 512 → 2048 layer?* Pitfall I hit: thinking each weight "has 512 parameters". No: each **neuron** has 512 weights, and each weight is one parameter. Answer: `512 × 2048 + 2048 = 1,050,624`. Whole FFN = `1,050,624 + 1,049,088 = 2,099,712`.
+- *What shape is `X @ W1` for 10 tokens?* `X` is `(10, 512)`, `W1` is `(512, 2048)`, so the result is `(10, 2048)`: one 2048-wide hidden vector per token. Pitfall I hit: guessing `(1, 10)`. Use the shape rule above. Parameter count does **not** depend on number of tokens.
 
 [^illustrated]: The Illustrated Transformer, "Encoding" section.
 [^aiayn]: Attention Is All You Need, section 3.3 "Position-wise Feed-Forward Networks".
