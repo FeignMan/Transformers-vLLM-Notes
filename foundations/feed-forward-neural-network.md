@@ -79,6 +79,19 @@ h = np.maximum(0, x @ W1 + b1) # layer 1 + ReLU -> shape (8,)
 y = h @ W2 + b2                # layer 2 (no activation) -> shape (4,)
 ```
 
+**Small worked layer** (2 inputs, 3 neurons; each *column* of `W` is one neuron's weights):
+
+```
+x = [2, 3]
+W = [[0.5,  1.0, 0.0],
+     [1.0, -1.0, 2.0]]
+b = [-1, 0, 1]
+x @ W     = [2*0.5 + 3*1.0,  2*1.0 + 3*(-1),  2*0.0 + 3*2.0] = [4, -1, 6]
+x @ W + b = [3, -1, 7]   ->  ReLU  ->  [3, 0, 7]
+```
+
+**Counting parameters:** a *weight* is a single number, so it is one parameter. A layer from `n_in` to `n_out` has a `W` of shape `(n_in, n_out)`, so `n_in × n_out` weights, plus `n_out` biases (one per neuron). Each *neuron* (column) holds `n_in` weights, and that is already included in `n_in × n_out`, so don't multiply again.
+
 Python notes: `np` is the NumPy library (fast arrays); `np.random.randn(4, 8)` makes a 4×8 grid of random numbers; `np.maximum(0, ...)` is ReLU applied element-wise; `@` is matrix multiply.
 
 **Batching for free:** if `x` is instead a matrix of shape `(3, 4)` (3 inputs stacked as rows), the exact same code gives `h` of shape `(3, 8)` and `y` of shape `(3, 4)`. Each row is processed independently, but in one big matrix multiply, which is what GPUs are good at.
@@ -109,6 +122,7 @@ token vectors -> self-attention -> (add & norm) -> FFN -> (add & norm) -> next l
 # Questions I asked
 
 - *What is a feed-forward network?* (prompted by the encoder diagram in The Illustrated Transformer)
+- *How many parameters in a 512 → 2048 layer?* Pitfall I hit: thinking each weight "has 512 parameters". No: each **neuron** has 512 weights, and each weight is one parameter. Answer: `512 × 2048 + 2048 = 1,050,624`.
 
 [^illustrated]: The Illustrated Transformer, "Encoding" section.
 [^aiayn]: Attention Is All You Need, section 3.3 "Position-wise Feed-Forward Networks".
